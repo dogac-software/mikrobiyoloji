@@ -112,6 +112,10 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-
 .sik.yn{border-color:var(--no);background:var(--nob)}.sik.yn .h{border-color:var(--no);background:var(--no);color:var(--bg)}
 .sik strong{font-size:15px;font-weight:700}.sik.dg strong{color:var(--ok)}.sik.yn strong{color:var(--no)}
 .acik{margin-top:20px;border-radius:16px;padding:18px 18px 20px;background:var(--soft);display:grid;gap:12px}
+.acik .ask{color:#d6336c;font-weight:700;font-size:19px;line-height:1.35}
+.kalpler{position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+.kalpler svg{position:absolute;bottom:-60px;fill:#f0386b;animation:kalp 1.9s ease-out both}
+@keyframes kalp{0%{transform:translateY(0) scale(.5);opacity:0}15%{opacity:1}70%{opacity:1}100%{transform:translate(var(--x),-85vh) scale(1.1) rotate(var(--r));opacity:0}}
 .acik h2{font-size:27px}.acik.d h2{color:var(--ok)}.acik.y h2{color:var(--no)}
 .acik p b,.acik li b{font-weight:700}
 .acik .ne{font-size:18px;line-height:1.5}
@@ -261,6 +265,45 @@ const bolum=b=>tur(BOL.find(x=>x[0]===b)[1]+', karışık',b,sec(bIds(b),25),['b
 const yarim=k=>S.r&&S.r.y[0]==='t'&&S.r.y[1]===k;
 const konu=k=>{const t=KONU.find(x=>x.k===k);sonKonu=k;if(yarim(k))git('soru');else tur(t.ad,t.b,karistir(t.ids),['t',k])};
 const yanlis=()=>tur('Yanlışlarım','',karistir(yanlislar()).slice(0,25),['y']);
+const SOZLER=[
+"Vazgeçme Medine, ben sana inanıyorum.",
+"Yanlış yapmak öğrenmenin yarısı Medine, öbür yarısı da sensin zaten.",
+"Bir soru seni yıkamaz, sen benim en güçlümsün.",
+"Bu soruyu kaçırdın ama benim kalbimi hiç kaçırmadın.",
+"Vazgeçme Medine, yoksa gelir seni öpücüklere boğarım.",
+"Dünyadaki bütün şıklar bir yana, benim doğru cevabım sensin.",
+"Olsun sevgilim, bir daha görünce tanırsın bunu.",
+"Düşmek ayıp değil. Kalkarken elini tutacak biri var: ben.",
+"Yorulduysan bir nefes al Medine, sonra kaldığın yerden devam.",
+"Sen yanlış yapsan da benim en doğrumsun.",
+"Bugün zorlandığın soru, sınavda gülümseyeceğin soru olacak.",
+"Her yanlışta biraz daha öğreniyorsun, ben de biraz daha gurur duyuyorum.",
+"Pes etmek sana hiç yakışmaz, gülmek çok yakışır.",
+"Seninle her zor konu kolay, her uzun yol kısa.",
+"Mikroplar düşünsün Medine, sen geliyorsun.",
+"Bir yanlış, bin çabanı silmez güzelim.",
+"Sabırla öğrenilen unutulmaz, seni sevmek gibi.",
+"Kafan karıştıysa sorun yok, benimki seni gördüğümden beri karışık.",
+"Açıklamayı oku, derin bir nefes al, bir sonraki senin.",
+"Ben senin sonucunu değil, çabanı seviyorum.",
+"En güzel çiçekler de sabırla açar Medine.",
+"Hadi sevgilim, bir soru daha. Yanındayım.",
+"Yıldızlar karanlıkta parlar, sen de zor sorularda.",
+"Bu soru şanslı, sana ikinci kez bakma fırsatı bulacak.",
+"Kendine kızma, ben sana hiç kızamıyorum.",
+"Bilmediğin her şey, öğreneceğin bir şey demek.",
+"Sen iste yeter, bu sınav senin önünde duramaz.",
+"Yanlışların bile güzel ama doğruların çok yakında.",
+"Kalbimde hep yüz üzerinden yüzsün.",
+"Yolun sonunda ikimiz de gülüyoruz, devam et Medine."
+];
+/* yanlışlarda sırayla gelir, bitince başa döner */
+const sozSec=r=>SOZLER[(parseInt(kim(r.q[0]),36)+r.a.slice(0,r.i+1).filter(x=>x>0).length)%SOZLER.length];
+function kalpler(){
+  const k=document.createElement('div');k.className='kalpler';k.setAttribute('aria-hidden','true');
+  k.innerHTML=Array.from({length:18},()=>{const b=22+Math.random()*30;return`<svg viewBox="0 0 24 24" width="${b}" height="${b}" style="left:${Math.random()*92}%;--x:${Math.random()*80-40}px;--r:${Math.random()*50-25}deg;animation-delay:${Math.random()*.45}s"><path d="M12 21C5 15.500 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7.500-10 13z"/></svg>`}).join('');
+  document.body.append(k);setTimeout(()=>k.remove(),2600);
+}
 /* a: null cevaplanmadı, 0 doğru şık, 1–4 yanlış şık, -1 cevabı gösterildi */
 function soru(){
   const r=S.r,q=Q[r.q[r.i]],o=r.o[r.i].split('').map(Number),a=r.a[r.i],cv=a!==null;
@@ -274,7 +317,7 @@ function soru(){
   const il=$('b-ileri');il.className='btn '+(cv?'sari':'cizgi');il.textContent=!cv?'Cevabı göster':r.i+1<r.q.length?'Sonraki soru':'Sonucu gör';
   if(!cv){$('s-acik').innerHTML='';return}
   const bil=j=>BILGI[duz(q.o[j])],dgr=o.filter(j=>j!==a&&j!==0&&bil(j));
-  $('s-acik').innerHTML=`<div class="acik ${a===0?'d':a>0?'y':''}"><h2>${a===0?'Doğru':a>0?'Yanlış':'Cevap'}</h2>`+
+  $('s-acik').innerHTML=`<div class="acik ${a===0?'d':a>0?'y':''}"><h2>${a===0?'Doğru':a>0?'Yanlış':'Cevap'}</h2>`+(a>0?`<p class="ask">${fmt(sozSec(r))}</p>`:'')+
     (a===0?'':`<p>Doğru cevap: <b>${HARF[o.indexOf(0)]}) ${fmt(q.o[0])}</b></p>`)+
     `<p class="ne">${fmt(q.a)}</p>`+
     (a>0?bil(a)?`<p>Senin seçtiğin <b>${fmt(q.o[a])}</b>: ${fmt(bil(a))}</p>`:`<p>Senin cevabın: <b>${fmt(q.o[a])}</b></p>`:'')+
@@ -283,7 +326,7 @@ function soru(){
 }
 function cevap(j){
   const r=S.r;if(!r||r.a[r.i]!==null)return;
-  r.a[r.i]=j;S.d[r.q[r.i]]=j===0?1:0;sakla();soru();
+  r.a[r.i]=j;S.d[r.q[r.i]]=j===0?1:0;sakla();soru();if(j===0&&!matchMedia('(prefers-reduced-motion:reduce)').matches)kalpler();
   /* açıklama ekranın dışında kalıyorsa görünür yap */
   kayan=requestAnimationFrame(()=>{const t=$('s-acik').getBoundingClientRect(),alt=innerHeight-96;if(t.bottom>alt)kaydir(Math.min(t.bottom-alt,t.top-innerHeight*.34))});
 }
